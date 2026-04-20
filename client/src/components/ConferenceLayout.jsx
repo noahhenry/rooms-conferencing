@@ -13,6 +13,7 @@ import {
   useTracks,
   useParticipants,
   useLocalParticipant,
+  useChat,
 } from '@livekit/components-react';
 import { isEqualTrackRef, isTrackReference } from '@livekit/components-core';
 import { RoomEvent, Track } from 'livekit-client';
@@ -28,8 +29,27 @@ function parseMetadata(raw) {
 
 export default function ConferenceLayout({ isHost }) {
   const [widgetState, setWidgetState] = useState({ showChat: false, unreadMessages: 0 });
+  const [unreadCount, setUnreadCount] = useState(0);
+  const prevMessageCountRef = useRef(0);
   const lastAutoFocusedScreenShareTrack = useRef(null);
   const layoutContext = useCreateLayoutContext();
+
+  const { chatMessages } = useChat();
+
+  useEffect(() => {
+    if (!widgetState.showChat && chatMessages.length > prevMessageCountRef.current) {
+      setUnreadCount(c => c + (chatMessages.length - prevMessageCountRef.current));
+    }
+    prevMessageCountRef.current = chatMessages.length;
+  }, [chatMessages.length, widgetState.showChat]);
+
+  useEffect(() => {
+    if (widgetState.showChat) setUnreadCount(0);
+  }, [widgetState.showChat]);
+
+  function toggleChat() {
+    layoutContext.widget.dispatch?.({ msg: 'toggle_chat' });
+  }
 
   const tracks = useTracks(
     [
@@ -49,7 +69,6 @@ export default function ConferenceLayout({ isHost }) {
   const focusTrack = usePinnedTracks(layoutContext)?.[0];
   const carouselTracks = tracks.filter((track) => !isEqualTrackRef(track, focusTrack));
 
-  // Auto-pin screen shares (presenter mode); clear when sharing stops
   useEffect(() => {
     if (
       screenShareTracks.some((track) => track.publication.isSubscribed) &&
@@ -86,50 +105,69 @@ export default function ConferenceLayout({ isHost }) {
     tracks,
   ]);
 
-  // Waiting for host detection
   const hostPresent =
     isHost ||
     parseMetadata(localParticipant?.metadata).isHost ||
     participants.some((p) => parseMetadata(p.metadata).isHost);
 
   return (
-    <div className="lk-video-conference" style={{ height: '100%', position: 'relative' }}>
+    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: 'rgb(2 6 23)' }}>
       <LayoutContextProvider value={layoutContext} onWidgetChange={setWidgetState}>
-        <div className="lk-video-conference-inner">
-          {!focusTrack ? (
-            <div className="lk-grid-layout-wrapper">
-              <GridLayout tracks={tracks}>
-                <ParticipantTile />
-              </GridLayout>
-            </div>
-          ) : (
-            <div className="lk-focus-layout-wrapper">
-              <FocusLayoutContainer>
-                <CarouselLayout tracks={carouselTracks}>
+
+        {/* Content row: video + chat side-by-side */}
+        <div style={{ flex: 1, display: 'flex', overflow: 'hidden', minHeight: 0, position: 'relative' }}>
+          <div className="lk-video-conference-inner">
+            {!focusTrack ? (
+              <div className="lk-grid-layout-wrapper">
+                <GridLayout tracks={tracks}>
                   <ParticipantTile />
-                </CarouselLayout>
-                {focusTrack && <FocusLayout trackRef={focusTrack} />}
-              </FocusLayoutContainer>
+                </GridLayout>
+              </div>
+            ) : (
+              <div className="lk-focus-layout-wrapper">
+                <FocusLayoutContainer>
+                  <CarouselLayout tracks={carouselTracks}>
+                    <ParticipantTile />
+                  </CarouselLayout>
+                  {focusTrack && <FocusLayout trackRef={focusTrack} />}
+                </FocusLayoutContainer>
+              </div>
+            )}
+          </div>
+
+          {widgetState.showChat && <RoomChat onClose={toggleChat} />}
+
+          {!hostPresent && (
+            <div className="rooms-waiting-overlay">
+              <div className="rooms-waiting-overlay__inner">
+                <div className="rooms-waiting-overlay__spinner" />
+                <p className="rooms-waiting-overlay__title">Waiting for host to join…</p>
+                <p className="rooms-waiting-overlay__sub">The session will begin when the host joins</p>
+              </div>
             </div>
           )}
-
-          <ControlBar controls={{ chat: true }} />
         </div>
 
-        <RoomChat visible={widgetState.showChat} />
+        {/* Controls bar — fixed to bottom of conference area */}
+        <div className="rooms-controls-bar">
+          <ControlBar controls={{ chat: false }} />
+          <button
+            onClick={toggleChat}
+            className={`rooms-chat-toggle${widgetState.showChat ? ' rooms-chat-toggle--active' : ''}`}
+            title="Toggle chat"
+          >
+            <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+            </svg>
+            {unreadCount > 0 && (
+              <span className="rooms-chat-toggle__badge">{unreadCount > 9 ? '9+' : unreadCount}</span>
+            )}
+          </button>
+        </div>
+
+        <ConnectionStateToast />
       </LayoutContextProvider>
-
-      {!hostPresent && (
-        <div className="rooms-waiting-overlay">
-          <div className="rooms-waiting-overlay__inner">
-            <div className="rooms-waiting-overlay__spinner" />
-            <p className="rooms-waiting-overlay__title">Waiting for host to join…</p>
-            <p className="rooms-waiting-overlay__sub">The session will begin when the host joins</p>
-          </div>
-        </div>
-      )}
-
-      <ConnectionStateToast />
     </div>
   );
 }

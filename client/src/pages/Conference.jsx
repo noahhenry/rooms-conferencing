@@ -23,8 +23,10 @@ export default function Conference() {
   const [queueOpen, setQueueOpen] = useState(true);
   const [copied, setCopied] = useState(false);
   const [kicked, setKicked] = useState(false);
+  const [sessionEnded, setSessionEnded] = useState(false);
   const isEndingRef = useRef(false);
   const wasKickedRef = useRef(false);
+  const sessionEndedRef = useRef(false);
 
   const participantName = state?.name || 'Participant';
   const isHost = !!state?.isHost;
@@ -46,7 +48,10 @@ export default function Conference() {
     socket.emit('conference:joined', { linkCode: code, identity: participantName });
 
     if (!isHost) {
-      socket.on('room:ended', () => navigate('/'));
+      socket.on('room:ended', () => {
+        sessionEndedRef.current = true;
+        setSessionEnded(true);
+      });
       socket.on('participant:kicked', () => {
         wasKickedRef.current = true;
       });
@@ -88,11 +93,13 @@ export default function Conference() {
       setKicked(true);
       return;
     }
+    if (sessionEndedRef.current) return;
+    sessionEndedRef.current = true;
     if (isHost && !isEndingRef.current) {
       isEndingRef.current = true;
       socket.emit('host:end-room', { linkCode: code });
     }
-    navigate('/');
+    setSessionEnded(true);
   }
 
   function copyGuestLink() {
@@ -112,14 +119,33 @@ export default function Conference() {
             </svg>
           </div>
           <h1 className="text-xl font-semibold text-white mb-2">You've been removed</h1>
-          <p className="text-slate-400 text-sm leading-relaxed mb-6">
+          <p className="text-slate-400 text-sm leading-relaxed">
             You were removed from this room by the host. Contact the host if you believe this was a mistake.
           </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (sessionEnded) {
+    return (
+      <div className="min-h-screen flex items-center justify-center px-4">
+        <div className="text-center max-w-sm">
+          <div className="w-16 h-16 rounded-full bg-brand-600/20 flex items-center justify-center mx-auto mb-5">
+            <svg className="w-8 h-8 text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
+                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <h1 className="text-xl font-semibold text-white mb-2">Session complete</h1>
+          <p className="text-slate-400 text-sm leading-relaxed mb-6">
+            {isHost ? 'You ended the session.' : 'This session has ended.'}
+          </p>
           <button
-            onClick={() => window.close() || navigate('/')}
-            className="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium transition-colors border border-slate-700"
+            onClick={() => navigate('/')}
+            className="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium transition-colors"
           >
-            Close
+            Go home
           </button>
         </div>
       </div>
