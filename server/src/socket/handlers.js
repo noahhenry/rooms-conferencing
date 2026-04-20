@@ -11,13 +11,20 @@ export function registerSocketHandlers(io) {
       socket.data.role = 'host';
     });
 
-    socket.on('conference:joined', ({ linkCode }) => {
+    socket.on('conference:joined', ({ linkCode, identity }) => {
       socket.join(`conference:${linkCode}`);
       socket.data.linkCode = linkCode;
+      socket.data.identity = identity;
     });
 
     socket.on('host:end-room', ({ linkCode }) => {
       io.to(`conference:${linkCode}`).emit('room:ended');
+    });
+
+    socket.on('host:kick-participant', async ({ identity, linkCode }) => {
+      const sockets = await io.in(`conference:${linkCode}`).fetchSockets();
+      const target = sockets.find((s) => s.data.identity === identity);
+      if (target) target.emit('participant:kicked');
     });
 
     socket.on('host:get-queue', async ({ linkCode }) => {

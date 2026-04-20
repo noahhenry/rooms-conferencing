@@ -48,6 +48,122 @@
   margin-bottom: 0.25rem;
 }
 
+/* Custom chat panel */
+.rooms-chat {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: var(--lk-control-bar-height, 69px);
+  width: clamp(200px, 55ch, 340px);
+  display: grid;
+  grid-template-rows: 56px 1fr 56px;
+  background-color: #0f172a;
+  border-left: 1px solid rgba(255,255,255,0.08);
+  z-index: 5;
+}
+.rooms-chat__header {
+  display: flex;
+  align-items: center;
+  padding: 0 1rem;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.rooms-chat__title {
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: #fff;
+}
+.rooms-chat__messages {
+  overflow-y: auto;
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.rooms-chat__empty {
+  color: #64748b;
+  font-size: 0.8125rem;
+  text-align: center;
+  margin-top: 1rem;
+}
+.rooms-chat__entry {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.rooms-chat__meta {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.rooms-chat__sender {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #a78bfa;
+}
+.rooms-chat__entry--local .rooms-chat__sender {
+  color: #818cf8;
+}
+.rooms-chat__time {
+  font-size: 0.6875rem;
+  color: #475569;
+}
+.rooms-chat__body {
+  font-size: 0.875rem;
+  color: #e2e8f0;
+  word-break: break-word;
+  background: rgba(255,255,255,0.05);
+  border-radius: 0.5rem;
+  padding: 0.375rem 0.625rem;
+  margin: 0;
+}
+.rooms-chat__entry--local .rooms-chat__body {
+  background: rgba(124, 58, 237, 0.2);
+}
+.rooms-chat__form {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+.rooms-chat__input {
+  flex: 1;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 0.5rem;
+  padding: 0.4rem 0.75rem;
+  color: #fff;
+  font-size: 0.875rem;
+  outline: none;
+}
+.rooms-chat__input:focus {
+  border-color: #7c3aed;
+}
+.rooms-chat__input::placeholder {
+  color: #475569;
+}
+.rooms-chat__send {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.5rem;
+  background: #7c3aed;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+.rooms-chat__send:hover:not(:disabled) {
+  background: #6d28d9;
+}
+.rooms-chat__send:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 /* Waiting for host overlay */
 .rooms-waiting-overlay {
   position: absolute;
