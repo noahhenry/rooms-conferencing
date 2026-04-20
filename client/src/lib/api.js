@@ -23,3 +23,8 @@ export const verifyHostPassword = (linkCode, password) =>
 
 export const getLiveKitToken = (body) =>
   request('/api/livekit/token', { method: 'POST', body: JSON.stringify(body) });
+
+export const kickParticipant = (linkCode, identity) =>
+  request(`/api/rooms/${linkCode}/participants/${encodeURIComponent(identity)}`, {
+    method: 'DELETE',
+  });

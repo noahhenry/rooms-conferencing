@@ -57,7 +57,7 @@ Open http://localhost:5173
 ### Frontend → Vercel
 1. Import repo at vercel.com
 2. Set root directory to `client/`
-3. Add env var: `VITE_SERVER_URL=https://your-railway-url.railway.app`
+3. Add env var: `VITE_SERVER_URL=https://rooms-conferencing.onrender.com`
 4. Deploy
 
 Update `server/.env` `CLIENT_URL` to your Vercel URL and redeploy the server.

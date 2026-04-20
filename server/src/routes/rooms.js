@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
+import { RoomServiceClient } from 'livekit-server-sdk';
 import { generateLinkCode } from '../services/roomService.js';
 
 const router = Router();
@@ -45,6 +46,26 @@ router.post('/:linkCode/verify-host', async (req, res) => {
 
   const valid = await bcrypt.compare(password || '', room.hostPasswordHash);
   res.json({ valid });
+});
+
+router.delete('/:linkCode/participants/:identity', async (req, res) => {
+  const { linkCode, identity } = req.params;
+  const livekitUrl = process.env.LIVEKIT_URL;
+  const apiKey = process.env.LIVEKIT_API_KEY;
+  const apiSecret = process.env.LIVEKIT_API_SECRET;
+
+  if (!livekitUrl || !apiKey || !apiSecret) {
+    return res.status(500).json({ error: 'LiveKit credentials not configured' });
+  }
+
+  try {
+    const roomService = new RoomServiceClient(livekitUrl, apiKey, apiSecret);
+    await roomService.removeParticipant(linkCode.toUpperCase(), identity);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('kick participant error:', err);
+    res.status(500).json({ error: 'Failed to remove participant' });
+  }
 });
 
 export default router;

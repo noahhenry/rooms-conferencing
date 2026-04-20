@@ -66,6 +66,10 @@ export default function HostRoom() {
     socket.emit('host:remove-guest', { guestId, linkCode: code });
   }
 
+  function handleAdmitAll() {
+    guests.forEach((g) => handleAdmit(g.id));
+  }
+
   function handleStartCall() {
     const name = hostName.trim() || 'Host';
     navigate(`/conference/${code}`, { state: { name, isHost: true } });
@@ -155,7 +159,7 @@ export default function HostRoom() {
           />
         </div>
 
-        <GuestQueue guests={guests} onAdmit={handleAdmit} onRemove={handleRemove} />
+        <GuestQueue guests={guests} onAdmit={handleAdmit} onRemove={handleRemove} onAdmitAll={handleAdmitAll} />
 
         <div className="mt-6">
           <button

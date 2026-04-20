@@ -10,6 +10,7 @@ export async function generateLiveKitToken(roomName, participantName, isHost = f
 
   const at = new AccessToken(apiKey, apiSecret, {
     identity: participantName,
+    metadata: JSON.stringify({ isHost }),
     ttl: '2h',
   });
 

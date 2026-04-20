@@ -1,11 +1,21 @@
-export default function GuestQueue({ guests, onAdmit, onRemove }) {
+export default function GuestQueue({ guests, onAdmit, onRemove, onAdmitAll }) {
   return (
     <div className="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden">
       <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
         <h2 className="font-semibold text-white text-sm">Waiting Room</h2>
-        <span className="text-xs font-medium text-slate-400 bg-slate-800 px-2 py-0.5 rounded-full">
-          {guests.length} waiting
-        </span>
+        <div className="flex items-center gap-2">
+          {guests.length > 1 && onAdmitAll && (
+            <button
+              onClick={onAdmitAll}
+              className="text-xs font-medium text-brand-400 hover:text-brand-300 transition-colors"
+            >
+              Admit All
+            </button>
+          )}
+          <span className="text-xs font-medium text-slate-400 bg-slate-800 px-2 py-0.5 rounded-full">
+            {guests.length} waiting
+          </span>
+        </div>
       </div>
 
       {guests.length === 0 ? (

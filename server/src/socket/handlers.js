@@ -11,6 +11,15 @@ export function registerSocketHandlers(io) {
       socket.data.role = 'host';
     });
 
+    socket.on('conference:joined', ({ linkCode }) => {
+      socket.join(`conference:${linkCode}`);
+      socket.data.linkCode = linkCode;
+    });
+
+    socket.on('host:end-room', ({ linkCode }) => {
+      io.to(`conference:${linkCode}`).emit('room:ended');
+    });
+
     socket.on('host:get-queue', async ({ linkCode }) => {
       const guests = await getWaitingGuests(linkCode);
       socket.emit('queue:update', { guests });
@@ -94,6 +103,10 @@ export function registerSocketHandlers(io) {
     });
 
     socket.on('disconnect', async () => {
+      if (socket.data.role === 'host' && socket.data.linkCode) {
+        io.to(`conference:${socket.data.linkCode}`).emit('room:ended');
+      }
+
       if (socket.data.role === 'guest' && socket.data.guestId) {
         try {
           await prisma.roomGuest.delete({ where: { id: socket.data.guestId } });
