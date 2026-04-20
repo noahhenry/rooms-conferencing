@@ -1,0 +1,17 @@
+# env
+.env
+.env.local
+
+# dependencies
+node_modules/
+
+# database
+server/prisma/dev.db
+server/prisma/dev.db-journal
+
+# build output
+client/dist/
+client/.vite/
+
+# OS
+.DS_Store

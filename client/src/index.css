@@ -1,0 +1,18 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-slate-950 text-white antialiased;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+}
+
+/* Override LiveKit default background to match our theme */
+.lk-room-container {
+  background: rgb(2 6 23) !important;
+}

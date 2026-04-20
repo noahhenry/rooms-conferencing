@@ -1,0 +1,10 @@
+{
+  "name": "rooms",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev:server": "cd server && npm run dev",
+    "dev:client": "cd client && npm run dev",
+    "setup": "cd server && npm install && cd ../client && npm install && cd ../server && npm run db:push"
+  }
+}
