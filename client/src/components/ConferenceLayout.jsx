@@ -34,7 +34,7 @@ export default function ConferenceLayout({ isHost }) {
   const lastAutoFocusedScreenShareTrack = useRef(null);
   const layoutContext = useCreateLayoutContext();
 
-  const { chatMessages } = useChat();
+  const { chatMessages, send, isSending } = useChat();
 
   useEffect(() => {
     if (!widgetState.showChat && chatMessages.length > prevMessageCountRef.current) {
@@ -135,7 +135,14 @@ export default function ConferenceLayout({ isHost }) {
             )}
           </div>
 
-          {widgetState.showChat && <RoomChat onClose={toggleChat} />}
+          {widgetState.showChat && (
+            <RoomChat
+              chatMessages={chatMessages}
+              send={send}
+              isSending={isSending}
+              onClose={toggleChat}
+            />
+          )}
 
           {!hostPresent && (
             <div className="rooms-waiting-overlay">

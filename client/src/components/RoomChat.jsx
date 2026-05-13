@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { useChat } from '@livekit/components-react';
 
 function formatTime(ts) {
   return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
-export default function RoomChat({ onClose }) {
-  const { chatMessages, send, isSending } = useChat();
+export default function RoomChat({ chatMessages, send, isSending, onClose }) {
   const [draft, setDraft] = useState('');
   const bottomRef = useRef(null);
 
