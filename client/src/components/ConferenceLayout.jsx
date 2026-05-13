@@ -29,23 +29,18 @@ function parseMetadata(raw) {
 
 export default function ConferenceLayout({ isHost }) {
   const [widgetState, setWidgetState] = useState({ showChat: false, unreadMessages: 0 });
-  const [unreadCount, setUnreadCount] = useState(0);
-  const prevMessageCountRef = useRef(0);
+  const [lastSeenCount, setLastSeenCount] = useState(0);
   const lastAutoFocusedScreenShareTrack = useRef(null);
   const layoutContext = useCreateLayoutContext();
 
   const { chatMessages, send, isSending } = useChat();
 
+  // Keep lastSeenCount in sync while the chat is open so closing it starts a fresh baseline.
   useEffect(() => {
-    if (!widgetState.showChat && chatMessages.length > prevMessageCountRef.current) {
-      setUnreadCount(c => c + (chatMessages.length - prevMessageCountRef.current));
-    }
-    prevMessageCountRef.current = chatMessages.length;
-  }, [chatMessages.length, widgetState.showChat]);
+    if (widgetState.showChat) setLastSeenCount(chatMessages.length);
+  }, [widgetState.showChat, chatMessages.length]);
 
-  useEffect(() => {
-    if (widgetState.showChat) setUnreadCount(0);
-  }, [widgetState.showChat]);
+  const unreadCount = Math.max(0, chatMessages.length - lastSeenCount);
 
   function toggleChat() {
     layoutContext.widget.dispatch?.({ msg: 'toggle_chat' });
